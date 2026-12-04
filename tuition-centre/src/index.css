@@ -1,0 +1,92 @@
+@import '@fontsource-variable/plus-jakarta-sans';
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-400: #818cf8;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-brand-800: #3730a3;
+  --color-brand-900: #1e1b4b;
+  --color-ink: #0f172a;
+  --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px -4px rgb(15 23 42 / 0.08);
+  --shadow-lift: 0 10px 40px -10px rgb(15 23 42 / 0.25);
+  --animate-fade-up: fade-up 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-sheet: sheet-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-pop: pop 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes sheet-in {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  @apply bg-slate-100 font-sans text-ink antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(148 163 184 / 0.5) transparent;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* glow for freshly created rows */
+.fresh {
+  animation: fresh 2.4s ease-out 2;
+}
+@keyframes fresh {
+  0% { box-shadow: 0 0 0 0 rgb(99 102 241 / 0.55); background-color: rgb(238 242 255); }
+  100% { box-shadow: 0 0 0 10px rgb(99 102 241 / 0); }
+}
+
+/* tour spotlight pulse */
+@keyframes ring-pulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgb(250 204 21 / 0.9), 0 0 0 9999px rgb(2 6 23 / 0.28); }
+  50% { box-shadow: 0 0 0 7px rgb(250 204 21 / 0.55), 0 0 0 9999px rgb(2 6 23 / 0.28); }
+}
+.tour-ring {
+  animation: ring-pulse 1.6s ease-in-out infinite;
+}
+@keyframes tap {
+  0% { transform: scale(0.4); opacity: 0.9; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.tap-ripple {
+  animation: tap 0.9s ease-out infinite;
+}
+
+.bg-grid {
+  background-image: radial-gradient(rgb(99 102 241 / 0.12) 1px, transparent 1px);
+  background-size: 22px 22px;
+}

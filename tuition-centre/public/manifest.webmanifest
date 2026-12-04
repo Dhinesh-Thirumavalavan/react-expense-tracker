@@ -1,0 +1,11 @@
+{
+  "name": "Vetri Tuition Centre",
+  "short_name": "Vetri TC",
+  "description": "+2 TN State Board tuition centre: practice, MCQ tests and results.",
+  "start_url": "./#student",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#4f46e5",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
