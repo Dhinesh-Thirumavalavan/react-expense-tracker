@@ -1,0 +1,90 @@
+export type Screen = 'home' | 'upload' | 'analyzing' | 'report';
+export type Tab = 'fees' | 'overlap' | 'tax' | 'family' | 'journal';
+
+export type TourStep = {
+  screen: Screen;
+  tab?: Tab;
+  target: string; // matches a data-tour attribute
+  title: string;
+  body: string;
+};
+
+export const tourSteps: TourStep[] = [
+  {
+    screen: 'home',
+    target: 'hero',
+    title: 'Welcome to WealthPilot',
+    body: 'A free 30-second health check for mutual fund investors. This tour shows the full app in 12 short steps. Tap Next.',
+  },
+  {
+    screen: 'home',
+    target: 'stats',
+    title: 'The problem we solve',
+    body: 'Indian investors quietly lose money: hidden fees, panic-stopping SIPs, and money families cannot claim. These are real 2026 figures.',
+  },
+  {
+    screen: 'upload',
+    target: 'dropzone',
+    title: 'Step 1 · Upload one PDF',
+    body: 'The investor downloads their free CAS statement (CAMS, KFintech or MF Central) and uploads it. It is read on their own phone, never stored on our servers.',
+  },
+  {
+    screen: 'analyzing',
+    target: 'checks',
+    title: 'Step 2 · We check everything',
+    body: 'In a few seconds WealthPilot reads every fund, matches the latest NAV and runs five health checks.',
+  },
+  {
+    screen: 'report',
+    target: 'score',
+    title: 'Step 3 · One simple score',
+    body: 'The investor gets a health score and the total money at stake. 54/100 means this sample portfolio has real problems.',
+  },
+  {
+    screen: 'report',
+    target: 'findings',
+    title: 'Four problems, in rupees',
+    body: 'Each card is one problem with its money impact. Tapping a card opens the details. Let us look at each one.',
+  },
+  {
+    screen: 'report',
+    tab: 'fees',
+    target: 'panel',
+    title: 'Problem 1 · Hidden commission',
+    body: '8 of 9 funds are "regular" plans that pay a distributor every year. Drag the slider to see how much that costs over 10, 20 or 30 years.',
+  },
+  {
+    screen: 'report',
+    tab: 'overlap',
+    target: 'panel',
+    title: 'Problem 2 · Many funds, same stocks',
+    body: 'Three funds hold mostly the same shares. The investor thinks they are diversified, but they are not.',
+  },
+  {
+    screen: 'report',
+    tab: 'tax',
+    target: 'panel',
+    title: 'Problem 3 · Tax they can save',
+    body: 'Long-term gains up to the yearly limit are tax-free. This investor can book ₹1.08 lakh tax-free before 31 March. Most people miss it every year.',
+  },
+  {
+    screen: 'report',
+    tab: 'family',
+    target: 'panel',
+    title: 'Problem 4 · Family safety',
+    body: '₹5.2 lakh sits in folios with no nominee. We show exactly how to fix it, and create a one-page Family Money Map.',
+  },
+  {
+    screen: 'report',
+    tab: 'journal',
+    target: 'panel',
+    title: 'Our unique feature · Decision journal',
+    body: 'When markets fall, people panic and stop SIPs. We first show them their own written reason for investing. Tap the orange button to try it.',
+  },
+  {
+    screen: 'report',
+    target: 'score',
+    title: 'That is WealthPilot',
+    body: 'One PDF → money mistakes found → clear fixes. ₹0 running cost, data stays on the phone, and no buy/sell tips, so it stays within SEBI rules.',
+  },
+];
