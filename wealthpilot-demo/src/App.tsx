@@ -2,9 +2,10 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Logo } from './Logo';
 import { CompanyLogo } from './CompanyLogo';
 import { Calculators } from './Calculators';
+import { Stocks } from './Stocks';
 import { ASSUMED_RETURN, HEALTH_SCORE, funds, overlaps, tax } from './data';
 import { formatINR, formatShort, projection, totalCommission, totalValue, yearlyCommission } from './calc';
-import { tourSteps, type Screen, type Tab } from './tour';
+import { tourSteps, type Screen, type StockTab, type Tab } from './tour';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'fees', label: 'Hidden fees' },
@@ -20,6 +21,7 @@ const prefersReducedMotion = () =>
 export default function App() {
   const [screen, setScreen] = useState<Screen>('home');
   const [tab, setTab] = useState<Tab>('fees');
+  const [stockTab, setStockTab] = useState<StockTab>('index');
   const [years, setYears] = useState(20);
   const [tourStep, setTourStep] = useState<number | null>(null);
   const [panic, setPanic] = useState(false);
@@ -54,6 +56,7 @@ export default function App() {
     const step = tourSteps[tourStep];
     setScreen(step.screen);
     if (step.tab) setTab(step.tab);
+    if (step.stockTab) setStockTab(step.stockTab);
     const raf = requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         document.querySelectorAll('.tour-focus').forEach((el) => el.classList.remove('tour-focus'));
@@ -80,6 +83,7 @@ export default function App() {
 
   const resetState = () => {
     setTab('fees');
+    setStockTab('index');
     setYears(20);
     setPanic(false);
     setKept(false);
@@ -124,6 +128,9 @@ export default function App() {
           </span>
           <div className="topbar-actions">
             <span className="pill pill-demo">Demo · sample data</span>
+            <button className={screen === 'stocks' ? 'btn btn-outline btn-sm nav-calc active' : 'btn btn-outline btn-sm nav-calc'} onClick={() => { endTour(); goto('stocks'); }} aria-label="My stocks">
+              <StocksIcon /> <span>Stocks</span>
+            </button>
             <button className={screen === 'calc' ? 'btn btn-outline btn-sm nav-calc active' : 'btn btn-outline btn-sm nav-calc'} onClick={() => { endTour(); goto('calc'); }} aria-label="Reality calculators">
               <CalcIcon /> <span>Calculators</span>
             </button>
@@ -188,6 +195,15 @@ export default function App() {
               <button className="btn btn-primary btn-lg" onClick={() => goto('calc')}><CalcIcon /> Open calculators</button>
             </div>
 
+            <div className="calc-promo stocks-promo">
+              <div className="stack-sm">
+                <span className="eyebrow">For stock investors</span>
+                <h2 className="h2">Are your stock picks beating a simple index fund?</h2>
+                <p className="muted">Your real return vs the Nifty 50, your true exposure (direct + hidden inside your funds), your buying and selling habits, and company health in plain words.</p>
+              </div>
+              <button className="btn btn-primary btn-lg" onClick={() => goto('stocks')}><StocksIcon /> Check my stocks</button>
+            </div>
+
             <div className="stack-md">
               <h2 className="h2">How it works</h2>
               <ol className="steps">
@@ -248,6 +264,7 @@ export default function App() {
         )}
 
         {screen === 'calc' && <Calculators />}
+        {screen === 'stocks' && <Stocks tab={stockTab} setTab={setStockTab} />}
 
         {screen === 'report' && (
           <section className="stack-lg">
@@ -595,5 +612,6 @@ const CheckIcon = () => I(<path d="M5 12.5l4.5 4.5L19 7.5" />, 16);
 const LockIcon = () => I(<><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></>, 16);
 const ShieldIcon = () => I(<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" />, 16);
 const CalcIcon = () => I(<><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8 7h8M8 11h2M14 11h2M8 15h2M14 15h2" /></>, 16);
+const StocksIcon = () => I(<><path d="M4 4v16h16" /><path d="M8 15l4-4 3 3 5-6" /></>, 16);
 const CloseIcon = () => I(<path d="M6 6l12 12M18 6L6 18" />);
 const UploadIcon = () => I(<><path d="M12 16V4M7 9l5-5 5 5" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></>, 40);
