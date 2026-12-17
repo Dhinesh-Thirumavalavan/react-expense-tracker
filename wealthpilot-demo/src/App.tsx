@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Logo } from './Logo';
+import { CompanyLogo } from './CompanyLogo';
+import { Calculators } from './Calculators';
 import { ASSUMED_RETURN, HEALTH_SCORE, funds, overlaps, tax } from './data';
 import { formatINR, formatShort, projection, totalCommission, totalValue, yearlyCommission } from './calc';
 import { tourSteps, type Screen, type Tab } from './tour';
@@ -116,8 +118,14 @@ export default function App() {
             <Logo size={34} />
             <span className="brand-tag">Portfolio Doctor</span>
           </button>
+          <span className="header-credit" aria-label="By ThiruDhayalTechSupport">
+            <span className="tiny">by</span> <CompanyLogo size={22} />
+          </span>
           <div className="topbar-actions">
             <span className="pill pill-demo">Demo · sample data</span>
+            <button className={screen === 'calc' ? 'btn btn-outline btn-sm nav-calc active' : 'btn btn-outline btn-sm nav-calc'} onClick={() => { endTour(); goto('calc'); }} aria-label="Reality calculators">
+              <CalcIcon /> <span>Calculators</span>
+            </button>
             {!touring && (
               <button className="btn btn-primary btn-sm tour-btn" onClick={startTour} aria-label="Play guided demo">
                 <PlayIcon /> <span>Guided demo</span>
@@ -153,12 +161,30 @@ export default function App() {
                 <li><LockIcon /> No passwords, no broker login</li>
                 <li><CheckIcon /> No buy/sell tips</li>
               </ul>
+              <div className="credit">
+                <CompanyLogo size={56} showName={false} />
+                <div>
+                  <span className="tiny">A product concept by</span>
+                  <strong>ThiruDhayal<span className="cl-accent">TechSupport</span></strong>
+                  <span className="credit-tag">We code, you deliver</span>
+                  <span className="credit-by">Prepared by <b>Dhinesh</b></span>
+                </div>
+              </div>
             </div>
 
             <div className="stats" data-tour="stats">
               <Stat value="102.5%" label="SIPs stopped vs started" note="More SIPs ended than began in Nov 2026, the second month in a row (AMFI data)." />
               <Stat value="0.5–1% / yr" label="Hidden cost of regular plans" note="Most retail money still sits in regular plans that pay commission every year." />
               <Stat value="₹3,811 Cr" label="Unclaimed mutual fund money" note="As of March 2026. Missing nominees are a major cause (SEBI)." />
+            </div>
+
+            <div className="calc-promo">
+              <div className="stack-sm">
+                <span className="eyebrow">Reality calculators</span>
+                <h2 className="h2">Normal calculators say “₹1 crore”. We show what you will really get.</h2>
+                <p className="muted">SIP, goal and retirement calculators that include fees, tax, inflation and 1,000 possible market futures — and the cost of panic-selling.</p>
+              </div>
+              <button className="btn btn-primary btn-lg" onClick={() => goto('calc')}><CalcIcon /> Open calculators</button>
             </div>
 
             <div className="stack-md">
@@ -219,6 +245,8 @@ export default function App() {
             </div>
           </section>
         )}
+
+        {screen === 'calc' && <Calculators />}
 
         {screen === 'report' && (
           <section className="stack-lg">
@@ -417,8 +445,11 @@ export default function App() {
         )}
 
         <footer className="footer">
-          <Logo size={22} />
-          <p>Prototype with sample data. WealthPilot states facts about your own portfolio; it does not recommend buying or selling any security. Not investment, tax or legal advice.</p>
+          <div className="footer-brand">
+            <CompanyLogo size={30} />
+            <span className="small">Prepared by <b>Dhinesh</b> · © 2026 ThiruDhayalTechSupport · <i>We code, you deliver</i></span>
+          </div>
+          <p>WealthPilot Portfolio Doctor — prototype with sample data. WealthPilot states facts about your own portfolio; it does not recommend buying or selling any security. Not investment, tax or legal advice.</p>
         </footer>
       </main>
 
@@ -456,6 +487,12 @@ function TourCard(props: {
       <div className="tour-progress" aria-hidden="true"><div style={{ width: `${((props.step + 1) / props.total) * 100}%` }} /></div>
       <h2>{props.title}</h2>
       <p>{props.body}</p>
+      {(props.step === 0 || last) && (
+        <div className="tour-credit">
+          <CompanyLogo size={26} onDark showName={false} />
+          <span>Prepared by <b>Dhinesh</b> · ThiruDhayalTechSupport</span>
+        </div>
+      )}
       <div className="tour-actions">
         {last ? (
           <button className="btn btn-outline" onClick={props.onRestart}>Watch again</button>
@@ -545,5 +582,6 @@ const RestartIcon = () => I(<><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h
 const CheckIcon = () => I(<path d="M5 12.5l4.5 4.5L19 7.5" />, 16);
 const LockIcon = () => I(<><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></>, 16);
 const ShieldIcon = () => I(<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" />, 16);
+const CalcIcon = () => I(<><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8 7h8M8 11h2M14 11h2M8 15h2M14 15h2" /></>, 16);
 const CloseIcon = () => I(<path d="M6 6l12 12M18 6L6 18" />);
 const UploadIcon = () => I(<><path d="M12 16V4M7 9l5-5 5 5" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></>, 40);
