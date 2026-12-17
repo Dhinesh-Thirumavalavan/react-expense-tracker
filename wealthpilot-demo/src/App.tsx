@@ -2,9 +2,10 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Logo } from './Logo';
 import { CompanyLogo } from './CompanyLogo';
 import { Calculators } from './Calculators';
+import { Stocks } from './Stocks';
 import { ASSUMED_RETURN, HEALTH_SCORE, funds, overlaps, tax } from './data';
 import { formatINR, formatShort, projection, totalCommission, totalValue, yearlyCommission } from './calc';
-import { tourSteps, type Screen, type Tab } from './tour';
+import { tourSteps, type Screen, type StockTab, type Tab } from './tour';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'fees', label: 'Hidden fees' },
@@ -20,6 +21,7 @@ const prefersReducedMotion = () =>
 export default function App() {
   const [screen, setScreen] = useState<Screen>('home');
   const [tab, setTab] = useState<Tab>('fees');
+  const [stockTab, setStockTab] = useState<StockTab>('index');
   const [years, setYears] = useState(20);
   const [tourStep, setTourStep] = useState<number | null>(null);
   const [panic, setPanic] = useState(false);
@@ -54,6 +56,7 @@ export default function App() {
     const step = tourSteps[tourStep];
     setScreen(step.screen);
     if (step.tab) setTab(step.tab);
+    if (step.stockTab) setStockTab(step.stockTab);
     const raf = requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         document.querySelectorAll('.tour-focus').forEach((el) => el.classList.remove('tour-focus'));
@@ -80,6 +83,7 @@ export default function App() {
 
   const resetState = () => {
     setTab('fees');
+    setStockTab('index');
     setYears(20);
     setPanic(false);
     setKept(false);
@@ -98,6 +102,7 @@ export default function App() {
   const regularCount = funds.filter((f) => f.plan === 'Regular').length;
   const noNominee = funds.filter((f) => !f.nominee);
   const noNomineeValue = noNominee.reduce((s, f) => s + f.value, 0);
+  const fundHouses = new Set(funds.map((f) => f.amc)).size;
   const taxFree = tax.exemptionLimit - tax.usedThisFy;
   const taxQualifying = tax.qualifying.reduce((s, q) => s + q.gain, 0);
   const bookable = Math.min(taxFree, taxQualifying);
@@ -123,6 +128,9 @@ export default function App() {
           </span>
           <div className="topbar-actions">
             <span className="pill pill-demo">Demo · sample data</span>
+            <button className={screen === 'stocks' ? 'btn btn-outline btn-sm nav-calc active' : 'btn btn-outline btn-sm nav-calc'} onClick={() => { endTour(); goto('stocks'); }} aria-label="My stocks">
+              <StocksIcon /> <span>Stocks</span>
+            </button>
             <button className={screen === 'calc' ? 'btn btn-outline btn-sm nav-calc active' : 'btn btn-outline btn-sm nav-calc'} onClick={() => { endTour(); goto('calc'); }} aria-label="Reality calculators">
               <CalcIcon /> <span>Calculators</span>
             </button>
@@ -187,6 +195,15 @@ export default function App() {
               <button className="btn btn-primary btn-lg" onClick={() => goto('calc')}><CalcIcon /> Open calculators</button>
             </div>
 
+            <div className="calc-promo stocks-promo">
+              <div className="stack-sm">
+                <span className="eyebrow">For stock investors</span>
+                <h2 className="h2">Are your stock picks beating a simple index fund?</h2>
+                <p className="muted">Your real return vs the Nifty 50, your true exposure (direct + hidden inside your funds), your buying and selling habits, and company health in plain words.</p>
+              </div>
+              <button className="btn btn-primary btn-lg" onClick={() => goto('stocks')}><StocksIcon /> Check my stocks</button>
+            </div>
+
             <div className="stack-md">
               <h2 className="h2">How it works</h2>
               <ol className="steps">
@@ -233,7 +250,7 @@ export default function App() {
                 </div>
               </div>
               <ul className="checklist">
-                <li><CheckIcon /> Read 9 funds across 7 fund houses</li>
+                <li><CheckIcon /> Read {funds.length} funds across {fundHouses} fund houses</li>
                 <li><CheckIcon /> Matched the latest NAV for every scheme</li>
                 <li><CheckIcon /> Compared regular vs direct plan costs</li>
                 <li><CheckIcon /> Checked overlap with monthly fund disclosures</li>
@@ -247,6 +264,7 @@ export default function App() {
         )}
 
         {screen === 'calc' && <Calculators />}
+        {screen === 'stocks' && <Stocks tab={stockTab} setTab={setStockTab} />}
 
         {screen === 'report' && (
           <section className="stack-lg">
@@ -267,7 +285,7 @@ export default function App() {
               <Finding tone="warn" kicker="Hidden fees" value={`${formatINR(commission)} / yr`} note={`${regularCount} of ${funds.length} funds are regular plans`} onClick={() => openTab('fees')} />
               <Finding tone="warn" kicker="Duplicate funds" value={`${overlaps[0].pct}% overlap`} note="3 funds hold mostly the same stocks" onClick={() => openTab('overlap')} />
               <Finding tone="good" kicker="Tax you can save" value={`${formatINR(bookable)} tax-free`} note="Book gains before 31 March" onClick={() => openTab('tax')} />
-              <Finding tone="warn" kicker="Family safety" value={`${noNominee.length} folios`} note="have no nominee" onClick={() => openTab('family')} />
+              <Finding tone="warn" kicker="Family safety" value={`${noNominee.length} folios`} note="no nominee on record" onClick={() => openTab('family')} />
             </div>
 
             <div id="details" className="tabs" role="tablist" aria-label="Report details">
@@ -334,7 +352,16 @@ export default function App() {
                       </li>
                     ))}
                   </ul>
-                  <p className="tiny">Illustration only. Switching plans counts as a redemption; the real app shows exit load and capital-gains tax for each fund before you decide.</p>
+                  <div className="note-list">
+                    <strong>Before switching, the real app checks for you:</strong>
+                    <ul>
+                      <li>A switch is a sale + new purchase, so <b>capital-gains tax</b> may apply and the 12-month holding clock restarts.</li>
+                      <li><b>ELSS</b> units still in their 3-year lock-in cannot be switched.</li>
+                      <li>Exit load: AMFI has reportedly asked fund houses not to charge it on regular→direct switches — confirmed per fund before you act.</li>
+                      <li>Since 1 Nov 2026 direct plans are the default on fund-house apps, but <b>existing regular units do not convert automatically</b>.</li>
+                      <li>If your distributor gives you real advice, the commission may be worth it — that is your choice.</li>
+                    </ul>
+                  </div>
                 </div>
               )}
 
@@ -365,7 +392,7 @@ export default function App() {
                   <PanelHead title={`Book ${formatINR(bookable)} of gains this year — tax-free`} text="Long-term gains on equity funds are tax-free up to a yearly limit. Unused limit does not carry forward, so booking gains and reinvesting raises your cost price for free." />
                   <div className="tiles four">
                     <Tile label="Yearly tax-free limit" value={formatINR(tax.exemptionLimit)} />
-                    <Tile label="Already used this year" value={formatINR(tax.usedThisFy)} />
+                    <Tile label="Already used this year" value={formatINR(tax.usedThisFy)} note="Includes gains from shares sold — the limit is shared." />
                     <Tile label="Can still book tax-free" value={formatINR(bookable)} tone="good" />
                     <Tile label={`Future tax avoided (${tax.ltcgRatePct}%)`} value={`≈ ${formatINR(taxAvoided)}`} tone="good" />
                   </div>
@@ -376,8 +403,9 @@ export default function App() {
                         <li key={q.fund}>{q.fund} — {q.units} units · gain {formatINR(q.gain)}</li>
                       ))}
                     </ul>
-                    <p className="warn-text small strong">ELSS Tax Saver (H): units still in 3-year lock-in are excluded.</p>
-                    <p className="tiny">Deadline: 31 March 2027. Tax rules here are illustrative; the live product will follow and cite the rules in force.</p>
+                    <p className="warn-text small strong">ELSS Tax Saver (H): each SIP instalment has its own 3-year lock-in, so recent units are excluded.</p>
+                    <p className="small muted">Units are redeemed oldest-first (FIFO), so only units held over 12 months are sold. Units bought in the last 12 months would be short-term and are left alone.</p>
+                    <p className="tiny">Deadline: 31 March 2027. Applies to equity-oriented funds only (debt funds get no such exemption). Based on Income-tax Act 2025, Section 198 (earlier Sec. 112A) as reported; the live product will cite the official rule.</p>
                   </div>
                 </div>
               )}
@@ -386,10 +414,11 @@ export default function App() {
                 <div className="stack-md">
                   <PanelHead title="If something happened to you, could your family find this money?" />
                   <ul className="card checks">
-                    <li><span className="dot warn">!</span><div><strong>No nominee on {noNominee.length} folios — {formatINR(noNomineeValue)}</strong><p>{noNominee.map((f) => f.name).join(', ')}. Add a nominee online on MF Central in about 5 minutes.</p></div></li>
-                    <li><span className="dot warn">!</span><div><strong>Old mobile number on 1 folio</strong><p>Multi Cap Fund (A) — you may miss transaction alerts.</p></div></li>
+                    <li><span className="dot warn">!</span><div><strong>No nominee on record in {noNominee.length} older folios — {formatINR(noNomineeValue)}</strong><p>{noNominee.map((f) => f.name).join(', ')}. These were opened before Sep 2026, so they are not frozen — but if something happens to you, your family faces a slow legal claim process. Add a nominee (or formally opt out) on MF Central in about 5 minutes.</p></div></li>
+                    <li><span className="dot warn">!</span><div><strong>Different email on 1 folio</strong><p>Multi Cap Fund (A) uses an older email than your other folios — you may miss statements and alerts.</p></div></li>
                     <li><span className="dot good"><CheckIcon /></span><div><strong>KYC is valid on all folios</strong><p>No action needed.</p></div></li>
                   </ul>
+                  <p className="tiny">How we check: single-holder folios as shown in your CAS. Joint folios (nominee optional) and units held in a demat account (nominee is set on the demat account) are flagged separately. Recent nominee changes can take time to appear in the CAS, so confirm on MF Central.</p>
                   <div className="callout">
                     <div>
                       <strong>Family Money Map</strong>
@@ -583,5 +612,6 @@ const CheckIcon = () => I(<path d="M5 12.5l4.5 4.5L19 7.5" />, 16);
 const LockIcon = () => I(<><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></>, 16);
 const ShieldIcon = () => I(<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" />, 16);
 const CalcIcon = () => I(<><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8 7h8M8 11h2M14 11h2M8 15h2M14 15h2" /></>, 16);
+const StocksIcon = () => I(<><path d="M4 4v16h16" /><path d="M8 15l4-4 3 3 5-6" /></>, 16);
 const CloseIcon = () => I(<path d="M6 6l12 12M18 6L6 18" />);
 const UploadIcon = () => I(<><path d="M12 16V4M7 9l5-5 5 5" /><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" /></>, 40);

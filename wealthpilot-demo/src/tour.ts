@@ -1,9 +1,11 @@
-export type Screen = 'home' | 'upload' | 'analyzing' | 'report' | 'calc';
+export type Screen = 'home' | 'upload' | 'analyzing' | 'report' | 'calc' | 'stocks';
+export type StockTab = 'index' | 'exposure' | 'habits' | 'health';
 export type Tab = 'fees' | 'overlap' | 'tax' | 'family' | 'journal';
 
 export type TourStep = {
   screen: Screen;
   tab?: Tab;
+  stockTab?: StockTab;
   target: string; // matches a data-tour attribute
   title: string;
   body: string;
@@ -72,7 +74,7 @@ export const tourSteps: TourStep[] = [
     tab: 'family',
     target: 'panel',
     title: 'Problem 4 · Family safety',
-    body: '₹5.2 lakh sits in folios with no nominee. We show exactly how to fix it, and create a one-page Family Money Map.',
+    body: 'New folios now need a nominee, but many older folios still have none on record. Here ₹5.2 lakh sits in such folios. We show how to fix it in 5 minutes and create a one-page Family Money Map.',
   },
   {
     screen: 'report',
@@ -94,9 +96,37 @@ export const tourSteps: TourStep[] = [
     body: 'Markets do not rise in a straight line. We simulate 1,000 futures and show the bad, typical and good case — plus how much a person loses by stopping their SIP in a crash.',
   },
   {
+    screen: 'stocks',
+    stockTab: 'index',
+    target: 'stk-index',
+    title: 'For stock investors · Beat the index?',
+    body: 'We copy every buy and sell into a Nifty 50 index fund — same dates, same rupees. This investor earned −3.1% a year; the index fund would have given 9.3%. No app shows this so plainly.',
+  },
+  {
+    screen: 'stocks',
+    stockTab: 'exposure',
+    target: 'stk-exposure',
+    title: 'True exposure · direct + hidden in funds',
+    body: 'They own Bharat Private Bank directly — and 6 of their mutual funds own it too. Together it is 11% of everything they have. Brokers and fund apps each see only half.',
+  },
+  {
+    screen: 'stocks',
+    stockTab: 'habits',
+    target: 'stk-habits',
+    title: 'Behaviour mirror',
+    body: 'Winners sold in 3 months, losers held for 3½ years, and 4 of 9 buys came right after a price jump. Facts about their own habits — not tips.',
+  },
+  {
+    screen: 'stocks',
+    stockTab: 'health',
+    target: 'stk-health',
+    title: 'Company health in plain words',
+    body: 'Screener-style numbers, explained like a friend would: “for every ₹100 of the owners’ money, it earns ₹16”. Each line shows the rule used. No buy/sell rating, so it stays within SEBI rules.',
+  },
+  {
     screen: 'report',
     target: 'score',
     title: 'That is WealthPilot',
-    body: 'One PDF → money mistakes found → clear fixes. ₹0 running cost, data stays on the phone, and no buy/sell tips, so it stays within SEBI rules.',
+    body: 'Funds, stocks and plans → money mistakes found → clear fixes. ₹0 running cost, data stays on the phone, and no buy/sell tips, so it stays within SEBI rules.',
   },
 ];
