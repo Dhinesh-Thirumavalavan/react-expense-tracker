@@ -1,4 +1,4 @@
-export type Screen = 'home' | 'upload' | 'analyzing' | 'report';
+export type Screen = 'home' | 'upload' | 'analyzing' | 'report' | 'calc';
 export type Tab = 'fees' | 'overlap' | 'tax' | 'family' | 'journal';
 
 export type TourStep = {
@@ -14,7 +14,7 @@ export const tourSteps: TourStep[] = [
     screen: 'home',
     target: 'hero',
     title: 'Welcome to WealthPilot',
-    body: 'A free 30-second health check for mutual fund investors. This tour shows the full app in 12 short steps. Tap Next.',
+    body: 'A free 30-second health check for mutual fund investors. This short tour shows the full app. Tap Next.',
   },
   {
     screen: 'home',
@@ -80,6 +80,18 @@ export const tourSteps: TourStep[] = [
     target: 'panel',
     title: 'Our unique feature · Decision journal',
     body: 'When markets fall, people panic and stop SIPs. We first show them their own written reason for investing. Tap the orange button to try it.',
+  },
+  {
+    screen: 'calc',
+    target: 'calc-sip',
+    title: 'Exceptional · Reality calculators',
+    body: 'Normal calculators promise a fixed 12% and ignore fees, tax and inflation. Ours walks from the brochure number down to the real number in today\'s money.',
+  },
+  {
+    screen: 'calc',
+    target: 'calc-range',
+    title: '1,000 possible futures',
+    body: 'Markets do not rise in a straight line. We simulate 1,000 futures and show the bad, typical and good case — plus how much a person loses by stopping their SIP in a crash.',
   },
   {
     screen: 'report',

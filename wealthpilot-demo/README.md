@@ -6,6 +6,7 @@ All fund names and numbers are **sample data**. The app does not read real state
 ## What's inside
 - **Guided demo**: tap "Play guided demo" for a 12-step walkthrough of the whole app.
 - **Free mode**: Home → Upload → Checking → Health report (hidden fees, overlap, tax savings, family safety, decision journal).
+- **Reality calculators**: SIP reality check (brochure number → after fees → after tax → today's money, 1,000 simulated market futures, cost of panic-stopping a SIP), goal success chance (with the SIP needed for a 50% / 90% chance) and retirement "will my money last?". Engine in `src/sim.ts`, tested in `src/sim.test.ts`.
 - Works on phones (bottom-sheet tour, card layouts) and desktops.
 
 ## Run locally
@@ -24,6 +25,9 @@ npm run build    # production build in dist/
 4. Framework preset: **Vite** (auto-detected). Build command `npm run build`, output `dist`.
 5. In *Git* settings choose the branch `claude/charming-thompson-8w1br2` (or merge it into `master` first).
 6. Click **Deploy**. You get a link like `https://wealthpilot-demo.vercel.app` to open on any phone.
+
+## Branding
+Prepared by Dhinesh · ThiruDhayalTechSupport ("We code, you deliver"). The company mark is redrawn as vector in `src/CompanyLogo.tsx`.
 
 ## Changing the logo
 The logo is in `src/Logo.tsx` (inline SVG) and `public/favicon.svg`.

@@ -1,16 +1,26 @@
 type Props = { size?: number; showName?: boolean; onDark?: boolean };
 
-/** ThiruDhayalTechSupport mark: "TD" monogram in a rounded badge with a support spark. */
+/**
+ * ThiruDhayalTechSupport mark — teal code brackets with an orange lightning bolt,
+ * redrawn as vector from the official logo (bg #161C2A, teal #169294, orange #F59328).
+ */
+export function CompanyMark({ size = 28 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="-48 -100 520 520" role="img" aria-label="ThiruDhayalTechSupport logo">
+      <rect x="-48" y="-100" width="520" height="520" rx="118" fill="#161C2A" />
+      <polyline points="148,32 40,130 148,228" fill="none" stroke="#169294" strokeWidth="44" strokeLinecap="round" strokeLinejoin="round" />
+      <polyline points="282,32 390,130 282,228" fill="none" stroke="#169294" strokeWidth="44" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M232 18 H270 L226 120 L296 128 L166 306 L206 172 L158 166 Z" fill="#F59328" stroke="#F59328" strokeWidth="6" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function CompanyLogo({ size = 28, showName = true, onDark = false }: Props) {
   return (
     <span className="company-logo">
-      <svg width={size} height={size} viewBox="0 0 40 40" role="img" aria-label="ThiruDhayalTechSupport logo">
-        <rect x="1" y="1" width="38" height="38" rx="10" fill={onDark ? '#FFFFFF' : '#1E293B'} />
-        <text x="20" y="26.5" textAnchor="middle" fontFamily="Inter, system-ui, sans-serif" fontSize="17" fontWeight="800" letterSpacing="-0.5" fill={onDark ? '#1E293B' : '#FFFFFF'}>TD</text>
-        <circle cx="32" cy="8" r="4.5" fill="#F59E0B" stroke={onDark ? '#FFFFFF' : '#1E293B'} strokeWidth="2" />
-      </svg>
+      <CompanyMark size={size} />
       {showName && (
-        <span className="company-name">
+        <span className={onDark ? 'company-name on-dark' : 'company-name'}>
           ThiruDhayal<span>TechSupport</span>
         </span>
       )}
