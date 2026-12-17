@@ -36,7 +36,7 @@ export function Calculators() {
       {tab === 'retire' && <Retirement />}
       <p className="tiny">
         Assumptions are editable and illustrative: equity return 12% a year with 17% volatility (how bumpy markets are), debt 7%.
-        Tax uses a simplified long-term capital-gains rule (₹1.25 lakh exempt, 12.5% above) on a single final withdrawal. Past
+        Tax uses a simplified long-term capital-gains rule (₹1.25 lakh exempt, 12.5% above) on a single final withdrawal — booking gains every year (using each year’s ₹1.25 lakh limit) could lower tax further. Past
         patterns do not guarantee future results. Educational tool, not investment advice.
       </p>
     </section>

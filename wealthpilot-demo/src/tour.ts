@@ -72,7 +72,7 @@ export const tourSteps: TourStep[] = [
     tab: 'family',
     target: 'panel',
     title: 'Problem 4 · Family safety',
-    body: '₹5.2 lakh sits in folios with no nominee. We show exactly how to fix it, and create a one-page Family Money Map.',
+    body: 'New folios now need a nominee, but many older folios still have none on record. Here ₹5.2 lakh sits in such folios. We show how to fix it in 5 minutes and create a one-page Family Money Map.',
   },
   {
     screen: 'report',
