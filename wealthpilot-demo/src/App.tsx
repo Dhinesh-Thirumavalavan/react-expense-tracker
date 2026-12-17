@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Logo } from './Logo';
+import { CompanyLogo } from './CompanyLogo';
 import { ASSUMED_RETURN, HEALTH_SCORE, funds, overlaps, tax } from './data';
 import { formatINR, formatShort, projection, totalCommission, totalValue, yearlyCommission } from './calc';
 import { tourSteps, type Screen, type Tab } from './tour';
@@ -116,6 +117,9 @@ export default function App() {
             <Logo size={34} />
             <span className="brand-tag">Portfolio Doctor</span>
           </button>
+          <span className="header-credit" aria-label="By ThiruDhayalTechSupport">
+            <span className="tiny">by</span> <CompanyLogo size={22} />
+          </span>
           <div className="topbar-actions">
             <span className="pill pill-demo">Demo · sample data</span>
             {!touring && (
@@ -153,6 +157,14 @@ export default function App() {
                 <li><LockIcon /> No passwords, no broker login</li>
                 <li><CheckIcon /> No buy/sell tips</li>
               </ul>
+              <div className="credit">
+                <CompanyLogo size={36} showName={false} />
+                <div>
+                  <span className="tiny">A product concept by</span>
+                  <strong>ThiruDhayalTechSupport</strong>
+                  <span className="credit-by">Prepared by <b>Dhinesh</b></span>
+                </div>
+              </div>
             </div>
 
             <div className="stats" data-tour="stats">
@@ -417,8 +429,11 @@ export default function App() {
         )}
 
         <footer className="footer">
-          <Logo size={22} />
-          <p>Prototype with sample data. WealthPilot states facts about your own portfolio; it does not recommend buying or selling any security. Not investment, tax or legal advice.</p>
+          <div className="footer-brand">
+            <CompanyLogo size={30} />
+            <span className="small">Prepared by <b>Dhinesh</b> · © 2026 ThiruDhayalTechSupport</span>
+          </div>
+          <p>WealthPilot Portfolio Doctor — prototype with sample data. WealthPilot states facts about your own portfolio; it does not recommend buying or selling any security. Not investment, tax or legal advice.</p>
         </footer>
       </main>
 
@@ -456,6 +471,12 @@ function TourCard(props: {
       <div className="tour-progress" aria-hidden="true"><div style={{ width: `${((props.step + 1) / props.total) * 100}%` }} /></div>
       <h2>{props.title}</h2>
       <p>{props.body}</p>
+      {(props.step === 0 || last) && (
+        <div className="tour-credit">
+          <CompanyLogo size={26} onDark showName={false} />
+          <span>Prepared by <b>Dhinesh</b> · ThiruDhayalTechSupport</span>
+        </div>
+      )}
       <div className="tour-actions">
         {last ? (
           <button className="btn btn-outline" onClick={props.onRestart}>Watch again</button>
