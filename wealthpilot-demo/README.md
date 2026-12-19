@@ -7,6 +7,7 @@ All fund names and numbers are **sample data**. The app does not read real state
 - **Guided demo**: tap "Play guided demo" for a 12-step walkthrough of the whole app.
 - **Free mode**: Home → Upload → Checking → Health report (hidden fees, overlap, tax savings, family safety, decision journal).
 - **Reality calculators**: SIP reality check (brochure number → after fees → after tax → today's money, 1,000 simulated market futures, cost of panic-stopping a SIP), goal success chance (with the SIP needed for a 50% / 90% chance) and retirement "will my money last?". Engine in `src/sim.ts`, tested in `src/sim.test.ts`.
+- **CAS download guide** on the upload screen: step-by-step help with official links (CAMS by email, MF Central by mobile OTP) and fixes for common problems. Added from first user feedback.
 - **Stocks** (for direct stock investors): your real return vs the same money in a Nifty 50 index fund (XIRR on the same dates), true exposure to each company (held directly + hidden inside your mutual funds), a behaviour mirror (winners vs losers hold time, buying after price jumps, cost of selling early) and company health in plain words (Screener-style numbers, each with the rule of thumb used, never a buy/sell rating). Engine in `src/stocks.ts`, tested in `src/stocks.test.ts`. Sample companies are fictional. A real launch needs a licensed fundamentals data provider (Screener has no official API) and a news feed licence.
 - Works on phones (bottom-sheet tour, card layouts) and desktops.
 

@@ -3,6 +3,7 @@ import { Logo } from './Logo';
 import { CompanyLogo } from './CompanyLogo';
 import { Calculators } from './Calculators';
 import { Stocks } from './Stocks';
+import { CasGuide } from './CasGuide';
 import { ASSUMED_RETURN, HEALTH_SCORE, funds, overlaps, tax } from './data';
 import { formatINR, formatShort, projection, totalCommission, totalValue, yearlyCommission } from './calc';
 import { tourSteps, type Screen, type StockTab, type Tab } from './tour';
@@ -222,6 +223,7 @@ export default function App() {
               <h1 className="h1">Upload your mutual fund statement</h1>
               <p className="muted">Detailed CAS PDF from CAMS, KFintech or MF Central.</p>
             </div>
+            <CasGuide />
             <label className="dropzone" htmlFor="cas" data-tour="dropzone">
               <UploadIcon />
               <strong>Tap to choose your CAS PDF</strong>
@@ -234,7 +236,7 @@ export default function App() {
             </button>
             <div className="note">
               <LockIcon />
-              <span>We never ask for your broker, bank or email password. The PDF is read on this device and then discarded.</span>
+              <span>We never ask for your broker, bank or email password — only the PDF’s own password, which stays on this device. The PDF is read here and then discarded.</span>
             </div>
           </section>
         )}

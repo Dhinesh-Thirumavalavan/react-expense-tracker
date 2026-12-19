@@ -28,7 +28,7 @@ export const tourSteps: TourStep[] = [
     screen: 'upload',
     target: 'dropzone',
     title: 'Step 1 · Upload one PDF',
-    body: 'The investor downloads their free CAS statement (CAMS, KFintech or MF Central) and uploads it. It is read on their own phone, never stored on our servers.',
+    body: 'The investor downloads their free CAS statement (CAMS, KFintech or MF Central) and uploads it. First time? A step-by-step guide with the official links is right above. The PDF is read on their own phone, never stored on our servers.',
   },
   {
     screen: 'analyzing',

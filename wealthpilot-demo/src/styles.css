@@ -371,3 +371,15 @@ input[type='range'] { width: 100%; accent-color: var(--teal); height: 28px; }
   .health-list li { grid-template-columns: 1fr; gap: 6px; }
   .health-list li .sig { justify-self: start; width: auto; }
 }
+
+/* ---------- CAS guide ---------- */
+.cas-guide { padding: 0; overflow: hidden; }
+.cas-toggle { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 14px 18px; background: var(--teal-soft); border: 0; text-align: left; cursor: pointer; color: var(--ink); }
+.cas-toggle-text { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.cas-q { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--teal); color: #fff; font-weight: 800; display: grid; place-items: center; }
+.chev { flex: none; font-size: 18px; color: var(--teal); transition: transform 0.2s; }
+.chev.open { transform: rotate(180deg); }
+.cas-body { padding: 18px; }
+.cas-steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; color: #33415c; font-size: 14.5px; }
+.cas-steps li::marker { color: var(--teal); font-weight: 800; }
+.ext-link { color: var(--teal); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
