@@ -9,7 +9,7 @@ const flow = require('./flow.cjs');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nanmai-app-'));
   const out = process.env.SHOTS;
   const start = () => _electron.launch({ executablePath: require('electron'), args: [path.join(__dirname, '..'), '--no-sandbox'], env: { ...process.env, NANMAI_DATA_DIR: dir } });
-  const files = { pdf: path.join(out ?? dir, 'receipt.pdf'), report: path.join(out ?? dir, 'report.pdf'), csv: path.join(dir, 'r.csv'), backup: path.join(dir, 'b.db') };
+  const files = { pdf: path.join(out ?? dir, 'receipt.pdf'), report: path.join(out ?? dir, 'report.pdf'), audit: path.join(out ?? dir, 'audit.pdf'), excel: path.join(out ?? dir, 'audit.xlsx'), csv: path.join(dir, 'r.csv'), backup: path.join(dir, 'b.db') };
   const saveTo = (app, file) => app.evaluate(({ dialog }, f) => { dialog.showSaveDialog = async () => ({ canceled: false, filePath: f }); }, file);
 
   let app = await start();
@@ -28,6 +28,15 @@ const flow = require('./flow.cjs');
   await saveTo(app, files.report);
   await page.getByRole('button', { name: 'Summary PDF' }).click();
   await page.getByText('report.pdf').waitFor();
+  await page.getByRole('button', { name: 'Audit report' }).click();
+  await saveTo(app, files.audit);
+  await page.getByRole('button', { name: 'Save PDF for auditor' }).click();
+  await page.getByText('audit.pdf').waitFor();
+  await saveTo(app, files.excel);
+  await page.getByRole('button', { name: 'Save Excel for auditor' }).click();
+  await page.getByText('audit.xlsx').waitFor();
+  assert.equal(fs.readFileSync(files.excel).subarray(0, 2).toString(), 'PK');
+  await page.getByRole('button', { name: 'Summary', exact: true }).click();
   await saveTo(app, files.csv);
   await page.getByRole('button', { name: 'Receipts to Excel' }).click();
   await page.getByText('r.csv').waitFor();
@@ -35,7 +44,7 @@ const flow = require('./flow.cjs');
   await page.getByRole('navigation').getByRole('button', { name: /^Settings/ }).click();
   await saveTo(app, files.backup);
   await page.getByRole('button', { name: 'Save backup' }).click();
-  await page.getByText('Backup saved').waitFor();
+  await page.getByText('Backup saved to').waitFor();
 
   // Add an entry, restore the backup, and the entry must be gone.
   await page.getByRole('navigation').getByRole('button', { name: /^Expenses/ }).click();

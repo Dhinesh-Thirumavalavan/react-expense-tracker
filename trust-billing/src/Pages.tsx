@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { call, fyName, fyRange, fyStartYear, MODES, money, monthStart, showDate, today, type Donor, type Expense, type Group, type Receipt, type Settings } from './lib';
+import { AuditReport, CashBank } from './AuditPage';
 import { ReceiptDialog } from './ReceiptView';
 import { Alert, CancelDialog, Dialog, Field, Select, useAction, useLoad } from './ui';
 
@@ -169,6 +170,21 @@ export function Expenses({ s }: { s: Settings }) {
 }
 
 export function Reports({ s }: { s: Settings }) {
+  const [tab, setTab] = useState<'summary' | 'audit' | 'bank'>('summary');
+  return (
+    <>
+      <h1 className="no-print">Reports</h1>
+      <div className="toggle no-print" role="group" aria-label="Report">
+        {([['summary', 'Summary'], ['audit', 'Audit report'], ['bank', 'Cash & bank']] as const).map(([id, label]) => <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}
+      </div>
+      {tab === 'summary' && <SummaryReport s={s} />}
+      {tab === 'audit' && <AuditReport s={s} />}
+      {tab === 'bank' && <CashBank />}
+    </>
+  );
+}
+
+function SummaryReport({ s }: { s: Settings }) {
   const now = fyStartYear();
   const [range, setRange] = useState({ from: monthStart(), to: today() });
   const [fy, setFy] = useState(fyName(now));
@@ -178,7 +194,6 @@ export function Reports({ s }: { s: Settings }) {
   const exportCsv = (f: Parameters<typeof call<'exportCsv'>>[1]) => void act.run(async () => setSaved((await call('exportCsv', f)) ?? ''));
   return (
     <>
-      <h1 className="no-print">Reports</h1>
       <div className="filters no-print">
         <Field label="From"><input type="date" value={range.from} onChange={(e) => setRange({ ...range, from: e.target.value })} /></Field>
         <Field label="To"><input type="date" value={range.to} onChange={(e) => setRange({ ...range, to: e.target.value })} /></Field>

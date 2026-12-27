@@ -13,6 +13,7 @@ All data is one SQLite file on the user's computer. The app makes no network req
 | `npm run dist:win` | Make the Windows installer in `release/` (on Linux this needs Wine) |
 
 - `electron/db.cjs`: all data rules. `electron/main.cjs`: window, files, printing, backup.
+- `electron/audit.cjs`: the yearly audit books (receipts and payments, cash and bank books, registers, points to check).
 - `src/`: screens. `demo/`: runs the same screens and rules in a browser with made-up data.
 - Data on Windows: `%APPDATA%\nanmai-billing\nanmai.db`, with 30 daily copies in `backups\`.
 - Receipts and vouchers are cancelled with a reason and never deleted, so numbers have no gaps.

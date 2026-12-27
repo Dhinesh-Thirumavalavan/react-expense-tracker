@@ -41,6 +41,11 @@ const api = {
   listExpenses: (f) => db.listExpenses(f),
   listDonors: (f) => db.listDonors(f),
   summary: (f) => db.summary(f),
+  addCashbook: (c) => db.addCashbook(c),
+  listCashbook: (fy) => db.listCashbook(fy),
+  openingOf: (fy) => db.openingOf(fy),
+  saveOpening: (o) => db.saveOpening(o),
+  audit: (fy) => db.audit(fy),
   monthly: (fy) => db.monthly(fy),
 
   print: () => new Promise((resolve, reject) => {
@@ -53,6 +58,12 @@ const api = {
     const file = await saveAs(`${name}.pdf`, 'pdf', 'PDF');
     if (!file) return null;
     fs.writeFileSync(file, await win.webContents.printToPDF({ printBackground: true, preferCSSPageSize: true }));
+    return file;
+  },
+  async saveExcel({ name, bytes }) {
+    const file = await saveAs(`${name}.xlsx`, 'xlsx', 'Excel workbook');
+    if (!file) return null;
+    fs.writeFileSync(file, Buffer.from(bytes));
     return file;
   },
   async exportCsv({ type, ...filter }) {

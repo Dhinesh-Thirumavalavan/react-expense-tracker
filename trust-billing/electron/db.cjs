@@ -1,8 +1,9 @@
 // All data rules live here. No Electron imports, so it can be tested with plain Node.
 const { DatabaseSync } = require('node:sqlite');
+const { buildAudit } = require('./audit.cjs');
 const defaultLogo = require('./default-logo.cjs');
 
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
 const DEFAULTS = {
   setupDone: false,
@@ -24,6 +25,8 @@ const DEFAULTS = {
 };
 
 const MODES = ['Cash', 'UPI', 'Bank transfer', 'Cheque', 'DD', 'Card'];
+// Money movements that are not donations or expenses. Needed for the books to match the bank passbook.
+const CASHBOOK_KINDS = ['Cash deposited in bank', 'Cash withdrawn from bank', 'Bank interest', 'Other income'];
 const DONATION_TYPES = ['Voluntary contribution', 'Corpus donation', 'Specific grant', 'CSR contribution'];
 const ID_TYPES = ['', 'PAN', 'Aadhaar', 'Passport', 'Voter ID', 'Driving licence'];
 
@@ -53,12 +56,12 @@ function checkDate(value) {
 }
 
 /** "1,250.50" -> 125050 paise, without floating point. */
-function toPaise(value) {
+function toPaise(value, allowZero = false) {
   const v = text(value).replace(/,/g, '');
   if (!/^\d{1,10}(\.\d{1,2})?$/.test(v)) fail('Enter a valid amount.');
   const [r, p = ''] = v.split('.');
   const paise = Number(r) * 100 + Number(p.padEnd(2, '0'));
-  if (paise <= 0) fail('The amount must be more than zero.');
+  if (paise <= 0 && !allowZero) fail('The amount must be more than zero.');
   return paise;
 }
 
@@ -107,6 +110,31 @@ function openDb(file) {
           created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE (fy, seq));
         CREATE INDEX expenses_date ON expenses(date);
         PRAGMA user_version = 1;
+        COMMIT;`);
+    }
+    if (version < 2) {
+      db.exec(`BEGIN;
+        CREATE TABLE cashbook (
+          id INTEGER PRIMARY KEY, fy TEXT NOT NULL, seq INTEGER NOT NULL, number TEXT NOT NULL UNIQUE,
+          date TEXT NOT NULL, kind TEXT NOT NULL, account TEXT NOT NULL CHECK (account IN ('cash','bank')),
+          amount INTEGER NOT NULL CHECK (amount > 0), reference TEXT NOT NULL, note TEXT NOT NULL,
+          cancelled_at TEXT, cancel_reason TEXT,
+          created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE (fy, seq));
+        CREATE TABLE openings (fy TEXT PRIMARY KEY, cash INTEGER NOT NULL, bank INTEGER NOT NULL);
+        -- Every rupee in or out of cash and bank. Anything not paid in cash goes through the bank.
+        CREATE VIEW ledger AS
+          SELECT fy, date, number, name AS particulars, purpose AS head, reference,
+            CASE mode WHEN 'Cash' THEN 'cash' ELSE 'bank' END AS account, amount AS came_in, 0 AS went_out
+            FROM receipts WHERE kind = 'money' AND cancelled_at IS NULL
+          UNION ALL SELECT fy, date, number, paid_to, category, reference, CASE mode WHEN 'Cash' THEN 'cash' ELSE 'bank' END, 0, amount
+            FROM expenses WHERE cancelled_at IS NULL
+          UNION ALL SELECT fy, date, number, kind, note, reference, account, amount, 0
+            FROM cashbook WHERE cancelled_at IS NULL AND kind IN ('Bank interest', 'Other income')
+          UNION ALL SELECT fy, date, number, kind, note, reference, 'cash', CASE kind WHEN 'Cash withdrawn from bank' THEN amount ELSE 0 END, CASE kind WHEN 'Cash deposited in bank' THEN amount ELSE 0 END
+            FROM cashbook WHERE cancelled_at IS NULL AND kind LIKE 'Cash %'
+          UNION ALL SELECT fy, date, number, kind, note, reference, 'bank', CASE kind WHEN 'Cash deposited in bank' THEN amount ELSE 0 END, CASE kind WHEN 'Cash withdrawn from bank' THEN amount ELSE 0 END
+            FROM cashbook WHERE cancelled_at IS NULL AND kind LIKE 'Cash %';
+        PRAGMA user_version = 2;
         COMMIT;`);
     }
   } catch (e) {
@@ -215,8 +243,38 @@ function openDb(file) {
     });
   }
 
+  function addCashbook(c) {
+    const date = checkDate(c.date);
+    if (!CASHBOOK_KINDS.includes(c.kind)) fail('Choose the entry type.');
+    const account = c.kind === 'Other income' ? c.account : 'bank';
+    if (!['cash', 'bank'].includes(account)) fail('Choose cash or bank.');
+    const amount = toPaise(c.amount);
+    return tx(() => {
+      const n = nextNumber('cashbook', date, 'CB');
+      run('INSERT INTO cashbook (fy, seq, number, date, kind, account, amount, reference, note) VALUES (?,?,?,?,?,?,?,?,?)',
+        n.fy, n.seq, n.number, date, c.kind, account, amount, text(c.reference, 80), text(c.note));
+      return n.number;
+    });
+  }
+
+  const listCashbook = (fy) => all('SELECT * FROM cashbook WHERE fy = ? ORDER BY date DESC, id DESC', fy);
+
+  function saveOpening({ fy, cash, bank }) {
+    if (!/^\d{4}-\d{2}$/.test(fy)) fail('Choose the year.');
+    run('INSERT INTO openings VALUES (?,?,?) ON CONFLICT(fy) DO UPDATE SET cash = excluded.cash, bank = excluded.bank', fy, toPaise(cash || '0', true), toPaise(bank || '0', true));
+    return true;
+  }
+
+  /** The balance typed in for this year, or the last typed balance carried forward through the years between. */
+  function openingOf(fy) {
+    const base = get('SELECT * FROM openings WHERE fy <= ? ORDER BY fy DESC LIMIT 1', fy);
+    const moved = get(`SELECT COALESCE(SUM(CASE account WHEN 'cash' THEN came_in - went_out END), 0) AS cash,
+      COALESCE(SUM(CASE account WHEN 'bank' THEN came_in - went_out END), 0) AS bank FROM ledger WHERE fy < ? AND fy >= ?`, fy, base?.fy ?? '');
+    return { cash: (base?.cash ?? 0) + moved.cash, bank: (base?.bank ?? 0) + moved.bank, known: !!base, typed: base?.fy === fy };
+  }
+
   function cancel({ table, id, reason }) {
-    if (!['receipts', 'expenses'].includes(table)) fail('Unknown entry.');
+    if (!['receipts', 'expenses', 'cashbook'].includes(table)) fail('Unknown entry.');
     const why = text(reason, 200) || fail('Enter the reason for cancelling.');
     const done = run(`UPDATE ${table} SET cancelled_at = CURRENT_TIMESTAMP, cancel_reason = ? WHERE id = ? AND cancelled_at IS NULL`, why, id);
     if (!done.changes) fail('This entry is already cancelled.');
@@ -262,7 +320,7 @@ function openDb(file) {
      GROUP BY d.id, r.donation_type, 6 ORDER BY d.name COLLATE NOCASE`, fy);
 
   return {
-    getSettings, saveSettings, addReceipt, getReceipt, addExpense, cancel, listReceipts, listExpenses, listDonors, summary, monthly, donorStatement,
+    getSettings, saveSettings, addReceipt, getReceipt, addExpense, addCashbook, listCashbook, saveOpening, openingOf, cancel, audit: (fy) => buildAudit({ all, openingOf }, fy), listReceipts, listExpenses, listDonors, summary, monthly, donorStatement,
     noteBackup: () => { run("INSERT INTO settings VALUES ('lastBackup', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", JSON.stringify(today())); },
     backupTo: (path) => { db.prepare('VACUUM INTO ?').run(path); },
     close: () => db.close(),

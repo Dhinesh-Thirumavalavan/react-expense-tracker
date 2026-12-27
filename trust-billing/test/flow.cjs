@@ -55,6 +55,18 @@ module.exports = async function flow(page, shot) {
   await main.getByText('Donations less expenses').waitFor();
   await shot('reports');
 
+  await page.getByRole('button', { name: 'Cash & bank' }).click();
+  await page.getByLabel('Amount ₹ *').fill('750');
+  await page.getByLabel('Slip / reference number').fill('SLIP9');
+  await page.getByRole('button', { name: 'Save entry' }).click();
+  await main.getByRole('cell', { name: 'SLIP9' }).waitFor();
+  await shot('bank');
+  await page.getByRole('button', { name: 'Audit report' }).click();
+  await main.getByRole('heading', { name: 'Receipts and payments account' }).waitFor();
+  const totals = await main.locator('.account .sum b').allInnerTexts();
+  assert.equal(totals[0], totals[1], 'both sides agree');
+  await shot('audit');
+
   await nav('Receipts');
   await page.getByRole('button', { name: number }).click();
   await page.getByRole('button', { name: 'Cancel receipt' }).click();

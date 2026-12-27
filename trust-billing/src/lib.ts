@@ -13,16 +13,26 @@ export type Donor = { id: number; name: string; phone: string; email: string; ad
 export type Group = { label: string; total: number; count: number };
 export type Sum = { total: number; count: number };
 export type Summary = { donations: Sum; goods: Sum; expenses: Sum; byPurpose: Group[]; byMode: Group[]; byCategory: Group[] };
+export type CashbookEntry = Entry & { kind: string; account: 'cash' | 'bank' };
+export type Cell = string | number | null;
+export type AuditTable = { key: string; title: string; note?: string; columns: [string, 'text' | 'date' | 'money' | 'int'][]; rows: Cell[][]; total?: Cell[] };
+export type Audit = {
+  fy: string; from: string; to: string; complete: boolean; receipts: [string, number][]; payments: [string, number][]; total: number;
+  checks: { ok: boolean; title: string; detail: string }[]; tables: AuditTable[];
+};
 type Range = { from: string; to: string };
 
 type Api = {
   getSettings(): Settings; saveSettings(s: Settings): Settings;
   addReceipt(r: object): Receipt; addExpense(e: object): Expense;
-  cancel(c: { table: 'receipts' | 'expenses'; id: number; reason: string }): boolean;
+  cancel(c: { table: 'receipts' | 'expenses' | 'cashbook'; id: number; reason: string }): boolean;
   listReceipts(f: Partial<Range> & { q?: string; donorId?: number }): Receipt[];
   listExpenses(f: Partial<Range> & { q?: string }): Expense[];
   listDonors(f: { q?: string; limit?: number }): Donor[];
   summary(f: Range): Summary; monthly(fy: string): { month: string; total: number; count: number }[];
+  addCashbook(c: object): string; listCashbook(fy: string): CashbookEntry[];
+  openingOf(fy: string): { cash: number; bank: number; known: boolean; typed: boolean }; saveOpening(o: { fy: string; cash: string; bank: string }): boolean;
+  audit(fy: string): Audit; saveExcel(f: { name: string; bytes: Uint8Array }): string | null;
   print(): boolean; pdf(name: string): string | null;
   exportCsv(f: { type: string; from?: string; to?: string; fy?: string }): string | null;
   backup(): string | null; restore(): boolean; openBackups(): string;

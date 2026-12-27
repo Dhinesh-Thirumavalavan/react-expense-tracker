@@ -26,19 +26,25 @@ spend(28, 'Sample Grocery Store', 'Food & groceries', '8450');
 spend(15, 'Sample Medicals', 'Medical', '2310.50', 'UPI');
 spend(4, 'Sample Electricity Bill', 'Electricity & water', '1875', 'UPI');
 
+db.saveOpening({ fy: rules.fyOf(daysAgo(230)), cash: '12000', bank: '45000' });
+db.addCashbook({ date: daysAgo(20), kind: 'Cash deposited in bank', amount: '4000', reference: 'SLIP-SAMPLE-1' });
+db.addCashbook({ date: daysAgo(10), kind: 'Bank interest', amount: '312' });
+
+const download = (name: string, data: BlobPart, type: string) => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], { type }));
+  a.download = name;
+  a.click();
+  return name;
+};
 const later = () => { throw new rules.UserError('This works in the installed software. The demo keeps no data.'); };
 const print = () => { window.print(); return true; };
 const api = {
-  ...Object.fromEntries(['getSettings', 'saveSettings', 'addReceipt', 'addExpense', 'cancel', 'listReceipts', 'listExpenses', 'listDonors', 'summary', 'monthly'].map((n) => [n, db[n]])),
+  ...Object.fromEntries(['getSettings', 'saveSettings', 'addReceipt', 'addExpense', 'cancel', 'listReceipts', 'listExpenses', 'listDonors', 'summary', 'monthly', 'addCashbook', 'listCashbook', 'openingOf', 'saveOpening', 'audit'].map((n) => [n, db[n]])),
   print,
   pdf: () => { print(); return null; },
-  exportCsv: ({ type, ...f }) => {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([rules.exportCsv(db, type, f)], { type: 'text/csv' }));
-    a.download = `demo-${type}.csv`;
-    a.click();
-    return a.download;
-  },
+  exportCsv: ({ type, ...f }) => download(`demo-${type}.csv`, rules.exportCsv(db, type, f), 'text/csv'),
+  saveExcel: ({ name, bytes }) => download(`DEMO ${name}.xlsx`, bytes, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
   backup: later, restore: later, openBackups: later,
 };
 window.api = Object.fromEntries(Object.entries(api).map(([n, fn]) => [n, async (arg) => {
