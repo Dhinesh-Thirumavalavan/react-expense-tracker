@@ -125,3 +125,21 @@ test('settings are checked and saved', () => {
 test('CSV keeps Tamil, quotes and blocks formulas', () => {
   assert.equal(toCsv([['குமார்', 'a,"b"', '=1+1']]), '\ufeffகுமார்,"a,""b""",\'=1+1\r\n');
 });
+
+test('monthly totals count only money that was kept', () => {
+  const db = openDb(':memory:');
+  db.addReceipt(receipt());
+  db.addReceipt(receipt({ date: '2026-05-20' }));
+  db.addReceipt(receipt({ kind: 'goods', items: 'Rice', amount: '900' }));
+  db.addReceipt(receipt({ date: '2026-03-31' }));
+  db.cancel({ table: 'receipts', id: db.addReceipt(receipt({ date: '2026-06-01' })).id, reason: 'x' });
+  assert.deepEqual(db.monthly('2026-27'), [{ month: '2026-05', total: 300000, count: 2 }]);
+});
+
+test('backup date is kept when settings are saved', () => {
+  const db = openDb(':memory:');
+  db.noteBackup();
+  const { lastBackup } = db.getSettings();
+  assert.match(lastBackup, /^\d{4}-\d{2}-\d{2}$/);
+  assert.equal(db.saveSettings({ ...db.getSettings(), lastBackup: 'x' }).lastBackup, lastBackup);
+});

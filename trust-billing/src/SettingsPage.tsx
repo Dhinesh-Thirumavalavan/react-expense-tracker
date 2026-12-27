@@ -56,7 +56,7 @@ export function SettingsPage({ s, onSaved, first }: { s: Settings; onSaved: (s: 
         {!first && <p>A copy is saved on this computer every day the software is opened. If the computer breaks, those copies go with it, so save a backup to a pen drive every week. Backups hold donor details, so keep the pen drive safe.</p>}
         <Alert text={data.error} />
         <div className="actions left">
-          {!first && <button type="button" disabled={data.busy} onClick={() => void data.run(async () => { const p = await call('backup'); if (p) setMsg(`Backup saved to ${p}`); })}>Save backup</button>}
+          {!first && <button type="button" disabled={data.busy} onClick={() => void data.run(async () => { const p = await call('backup'); if (p) { setMsg(`Backup saved to ${p}`); onSaved(s); } })}>Save backup</button>}
           <button type="button" className="secondary" disabled={data.busy} onClick={() => void data.run(() => call('restore'))}>Restore a backup</button>
           {!first && <button type="button" className="ghost" onClick={() => void data.run(() => call('openBackups'))}>Open daily copies</button>}
         </div>

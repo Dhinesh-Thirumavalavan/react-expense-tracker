@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 module.exports = async function flow(page, shot) {
   const nav = (name) => page.getByRole('navigation').getByRole('button', { name, exact: false }).first().click();
   const main = page.getByRole('main');
-  const paper = page.locator('.paper');
+  const paper = page.locator('dialog .paper');
 
   await nav('New receipt');
   await page.getByRole('button', { name: 'Save receipt' }).click();
@@ -14,6 +14,7 @@ module.exports = async function flow(page, shot) {
   await page.getByLabel('Address').fill('12, Big Street, Perambalur');
   await page.getByLabel('Amount ₹ *').fill('12,500');
   await page.getByText('Cash above ₹2,000').waitFor();
+  assert.match(await page.locator('.preview').innerText(), /Twelve Thousand Five Hundred/);
   await shot('new');
   await page.getByLabel('Paid by').selectOption('UPI');
   await page.getByLabel('Reference number').fill('UPI123');
@@ -64,7 +65,13 @@ module.exports = async function flow(page, shot) {
   await nav('Settings');
   await page.getByLabel('Trust name').waitFor();
   await shot('settings');
+  await page.getByRole('button', { name: 'About' }).click();
+  await page.getByRole('dialog').getByText('Version').waitFor();
+  await shot('about');
+  await page.getByRole('button', { name: 'Close' }).click();
   await nav('Home');
   await main.getByText('Donations today').waitFor();
+  const bars = page.locator('.month').filter({ hasNotText: '₹0' }); // empty in the desktop run: its only money receipt was cancelled
+  if (await bars.count()) await bars.last().hover();
   await shot('home');
 };

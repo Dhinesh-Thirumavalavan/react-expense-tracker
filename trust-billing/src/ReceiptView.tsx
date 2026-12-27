@@ -22,9 +22,9 @@ export function ReceiptPaper({ s, r }: { s: Settings; r: Receipt }) {
           <p>{[s.regNo && `Reg. No: ${s.regNo}`, s.pan && `PAN: ${s.pan}`].filter(Boolean).join('  |  ')}</p>
         </div>
       </header>
-      <div className="r-bar"><span>எண் / No. <b>{r.number}</b></span><strong>{goods ? 'பொருள் நன்கொடை ரசீது / Goods Receipt' : 'நன்கொடை ரசீது / Donation Receipt'}</strong><span>தேதி / Date <b>{showDate(r.date)}</b></span></div>
+      <div className="r-bar"><span>எண் / No. <b>{r.number || 'New'}</b></span><strong>{goods ? 'பொருள் நன்கொடை ரசீது / Goods Receipt' : 'நன்கொடை ரசீது / Donation Receipt'}</strong><span>தேதி / Date <b>{r.date && showDate(r.date)}</b></span></div>
       <dl>
-        <Row en="Received from" ta="பெயர்"><b>{r.name}</b></Row>
+        <Row en="Received from" ta="பெயர்"><b>{r.name || '\u2026'}</b></Row>
         {(r.address || r.phone) && <Row en="Address" ta="முகவரி">{[r.address, r.phone && `Ph: ${r.phone}`].filter(Boolean).join(' · ')}</Row>}
         {r.id_number && <Row en="Donor ID" ta="அடையாள எண்">{r.id_type}: {r.id_type === 'Aadhaar' ? `XXXX XXXX ${r.id_number.slice(-4)}` : r.id_number}</Row>}
         {goods ? <Row en="Items received" ta="பொருட்கள்">{r.items}</Row> : <Row en="Amount in words" ta="தொகை">{amountInWords(r.amount)}</Row>}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { call, DONATION_TYPES, ID_TYPES, MODES, today, type Donor, type Receipt, type Settings } from './lib';
-import { ReceiptDialog } from './ReceiptView';
+import { ReceiptDialog, ReceiptPaper } from './ReceiptView';
 import { Alert, Field, Select, useAction, useLoad } from './ui';
 
 const blank = (s: Settings) => ({
@@ -27,6 +27,11 @@ export function NewReceipt({ s }: { s: Settings }) {
 
   const goods = f.kind === 'goods';
   const amount = Number(f.amount.replace(/,/g, '')) || 0;
+  // Shown beside the form while typing. The real receipt always comes from the saved record.
+  const preview: Receipt = {
+    ...f, id: 0, fy: '', number: '', donor_id: 0, id_type: f.idType, id_number: f.idNumber, donation_type: f.donationType,
+    amount: Math.round(Math.min(amount, 9999999999) * 100), reference: goods || f.mode === 'Cash' ? '' : f.reference, cancelled_at: null, cancel_reason: null,
+  };
   const warnings = goods ? [] : [
     f.mode === 'Cash' && amount > 2000 && 'Cash above ₹2,000 does not qualify for the donor’s tax deduction. UPI, bank transfer or cheque does.',
     f.mode === 'Cash' && amount >= 200000 && 'Cash of ₹2 lakh or more from one person can bring a penalty. Please ask your auditor before accepting it.',
@@ -36,6 +41,7 @@ export function NewReceipt({ s }: { s: Settings }) {
   return (
     <>
       <h1>New receipt</h1>
+      <div className="compose">
       <form className="card" onInput={clear} onSubmit={(e) => { e.preventDefault(); void run(async () => { setDone(await call('addReceipt', f)); setF(blank(s)); setSearching(null); }); }}>
         <div className="toggle" role="group" aria-label="Donation kind">
           <button type="button" aria-pressed={!goods} onClick={() => set('kind')('money')}>Money</button>
@@ -70,6 +76,8 @@ export function NewReceipt({ s }: { s: Settings }) {
         <Alert text={error} />
         <div className="actions"><button type="button" className="ghost" onClick={() => { setF(blank(s)); setSearching(null); }}>Clear</button><button disabled={busy}>Save receipt</button></div>
       </form>
+      <aside aria-label="Receipt preview"><h2>Preview</h2><div className="preview"><ReceiptPaper s={s} r={preview} /></div></aside>
+      </div>
       {done && <ReceiptDialog s={s} r={done} onClose={() => setDone(null)} />}
     </>
   );

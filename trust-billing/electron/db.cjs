@@ -1,5 +1,6 @@
 // All data rules live here. No Electron imports, so it can be tested with plain Node.
 const { DatabaseSync } = require('node:sqlite');
+const defaultLogo = require('./default-logo.cjs');
 
 const SCHEMA_VERSION = 1;
 
@@ -16,7 +17,8 @@ const DEFAULTS = {
   approvalFrom: '',
   approvalTo: '',
   receiptPrefix: 'TNS',
-  logo: '',
+  logo: defaultLogo,
+  lastBackup: '',
   purposes: ['General donation', 'Destitute home', 'Food (Annadhanam)', 'Medical help', 'Education', 'Blood donation camp', 'Tree planting', 'Other'],
   expenseCategories: ['Food & groceries', 'Medical', 'Salary & wages', 'Electricity & water', 'Rent & maintenance', 'Travel & fuel', 'Events & camps', 'Printing & stationery', 'Other'],
 };
@@ -245,6 +247,10 @@ function openDb(file) {
     };
   }
 
+  /** Money received in each month of a financial year that has any. */
+  const monthly = (fy) => all(`SELECT substr(date, 1, 7) AS month, SUM(amount) AS total, COUNT(*) AS count FROM receipts
+    WHERE fy = ? AND kind = 'money' AND cancelled_at IS NULL GROUP BY 1 ORDER BY 1`, fy);
+
   /** Working sheet for the yearly donor statement (Form 113, earlier 10BD). Money only, cancelled receipts left out. */
   const donorStatement = (fy) => all(
     `SELECT d.name, d.address, d.id_type, d.id_number, r.donation_type,
@@ -256,7 +262,8 @@ function openDb(file) {
      GROUP BY d.id, r.donation_type, 6 ORDER BY d.name COLLATE NOCASE`, fy);
 
   return {
-    getSettings, saveSettings, addReceipt, getReceipt, addExpense, cancel, listReceipts, listExpenses, listDonors, summary, donorStatement,
+    getSettings, saveSettings, addReceipt, getReceipt, addExpense, cancel, listReceipts, listExpenses, listDonors, summary, monthly, donorStatement,
+    noteBackup: () => { run("INSERT INTO settings VALUES ('lastBackup', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value", JSON.stringify(today())); },
     backupTo: (path) => { db.prepare('VACUUM INTO ?').run(path); },
     close: () => db.close(),
   };

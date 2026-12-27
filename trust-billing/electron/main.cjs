@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog, ipcMain, Menu, shell } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, Menu, session, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { openDb, checkBackup, exportCsv, today, UserError } = require('./db.cjs');
@@ -41,6 +41,7 @@ const api = {
   listExpenses: (f) => db.listExpenses(f),
   listDonors: (f) => db.listDonors(f),
   summary: (f) => db.summary(f),
+  monthly: (fy) => db.monthly(fy),
 
   print: () => new Promise((resolve, reject) => {
     win.webContents.print({ printBackground: true }, (ok, why) => {
@@ -69,6 +70,7 @@ const api = {
     const tmp = `${file}.${stamp()}.tmp`;
     db.backupTo(tmp);
     fs.renameSync(tmp, file);
+    db.noteBackup();
     return file;
   },
   async restore() {
@@ -132,6 +134,10 @@ if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (win?.isMinimized()) win.restore(); win?.focus(); });
   app.whenReady().then(() => {
+    // This app is offline: stop Chromium downloading a spelling dictionary, and block any other web request.
+    session.defaultSession.setSpellCheckerEnabled(false);
+    session.defaultSession.setSpellCheckerLanguages([]);
+    session.defaultSession.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (_, done) => done({ cancel: true }));
     if (app.isPackaged) Menu.setApplicationMenu(null);
     try {
       fs.mkdirSync(app.getPath('userData'), { recursive: true });

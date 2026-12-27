@@ -1,6 +1,6 @@
 export type Settings = {
   setupDone: boolean; name: string; nameTamil: string; address: string; phone: string; email: string; regNo: string; pan: string;
-  approvalNo: string; approvalFrom: string; approvalTo: string; receiptPrefix: string; logo: string;
+  approvalNo: string; approvalFrom: string; approvalTo: string; receiptPrefix: string; logo: string; lastBackup: string;
   purposes: string[]; expenseCategories: string[];
 };
 export type Entry = { id: number; number: string; fy: string; date: string; amount: number; mode: string; reference: string; note: string; cancelled_at: string | null; cancel_reason: string | null };
@@ -22,7 +22,7 @@ type Api = {
   listReceipts(f: Partial<Range> & { q?: string; donorId?: number }): Receipt[];
   listExpenses(f: Partial<Range> & { q?: string }): Expense[];
   listDonors(f: { q?: string; limit?: number }): Donor[];
-  summary(f: Range): Summary;
+  summary(f: Range): Summary; monthly(fy: string): { month: string; total: number; count: number }[];
   print(): boolean; pdf(name: string): string | null;
   exportCsv(f: { type: string; from?: string; to?: string; fy?: string }): string | null;
   backup(): string | null; restore(): boolean; openBackups(): string;

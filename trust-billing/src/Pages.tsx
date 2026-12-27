@@ -30,16 +30,41 @@ function Bars({ title, rows }: { title: string; rows: Group[] }) {
   );
 }
 
-export function Home({ s, go }: { s: Settings; go: (p: 'new') => void }) {
+function MonthChart({ rows, startYear }: { rows: { month: string; total: number; count: number }[]; startYear: number }) {
+  const months = Array.from({ length: 12 }, (_, i) => {
+    const month = `${startYear + (i > 8 ? 1 : 0)}-${String(((i + 3) % 12) + 1).padStart(2, '0')}`;
+    const found = rows.find((r) => r.month === month);
+    return { month, name: new Date(`${month}-15`).toLocaleString('en-IN', { month: 'short' }), total: found?.total ?? 0, count: found?.count ?? 0 };
+  });
+  const max = Math.max(...months.map((m) => m.total));
+  return (
+    <section className="card">
+      <h2>Donations by month, {fyName(startYear)}</h2>
+      {max === 0 ? <p className="empty">The chart fills in after the first receipt.</p> : <>
+        <div className="months">{months.map((m) => (
+          <div className="month" key={m.month} tabIndex={0} aria-label={`${m.name}: ${money(m.total)}, ${count(m.count, 'receipt')}`}>
+            <div className="plot">{m.total === max && <b>{money(m.total)}</b>}<i style={{ height: `${(m.total / max) * 100}%` }} /></div>
+            <small>{m.name}</small><span className="tip" aria-hidden="true"><b>{money(m.total)}</b>{count(m.count, 'receipt')}</span>
+          </div>))}
+        </div>
+        <details><summary>Show as table</summary>
+          <table><thead><tr><th>Month</th><th className="num">Receipts</th><th className="num">Donations</th></tr></thead>
+            <tbody>{months.filter((m) => m.count).map((m) => <tr key={m.month}><td>{m.name} {m.month.slice(0, 4)}</td><td className="num">{m.count}</td><td className="num">{money(m.total)}</td></tr>)}</tbody></table>
+        </details></>}
+    </section>
+  );
+}
+
+export function Home({ s }: { s: Settings }) {
   const [open, setOpen] = useState<Receipt | null>(null);
   const y = fyStartYear();
   const { data, error, reload } = useLoad(async () => {
-    const [day, month, year, recent] = await Promise.all([call('summary', { from: today(), to: today() }), call('summary', { from: monthStart(), to: today() }), call('summary', fyRange(y)), call('listReceipts', { from: monthStart() })]);
-    return { day, month, year, recent: recent.slice(0, 8) };
+    const [day, month, year, recent, months] = await Promise.all([call('summary', { from: today(), to: today() }), call('summary', { from: monthStart(), to: today() }), call('summary', fyRange(y)), call('listReceipts', { from: monthStart() }), call('monthly', fyName(y))]);
+    return { day, month, year, recent: recent.slice(0, 6), months };
   }, []);
   return (
     <>
-      <div className="head"><h1>Home</h1><button type="button" onClick={() => go('new')}>New receipt</button></div>
+      <h1>Home</h1>
       <Alert text={error} />
       {data && <>
         <div className="stats">
@@ -48,8 +73,8 @@ export function Home({ s, go }: { s: Settings; go: (p: 'new') => void }) {
           <Stat label={`Donations ${fyName(y)}`} value={money(data.year.donations.total)} sub={`${count(data.year.goods.count, 'goods receipt')} also received`} />
           <Stat label={`Expenses ${fyName(y)}`} value={money(data.year.expenses.total)} sub={`Donations less expenses: ${money(data.year.donations.total - data.year.expenses.total)}`} />
         </div>
+        <div className="two uneven"><MonthChart rows={data.months} startYear={y} /><Bars title={`Donations by purpose, ${fyName(y)}`} rows={data.year.byPurpose} /></div>
         <section className="card"><h2>This month’s latest receipts</h2><ReceiptTable rows={data.recent} onOpen={setOpen} /></section>
-        <Bars title={`Donations by purpose, ${fyName(y)}`} rows={data.year.byPurpose} />
       </>}
       {open && <ReceiptDialog s={s} r={open} onClose={() => setOpen(null)} onChanged={reload} />}
     </>
@@ -164,7 +189,7 @@ export function Reports({ s }: { s: Settings }) {
       <Alert text={error || act.error} />
       {saved && <p role="status" className="no-print">Saved to {saved}</p>}
       {data && <div className="report">
-        <div className="print-only"><h1>{s.name}</h1><p>Income and expense summary, {showDate(range.from)} to {showDate(range.to)}</p></div>
+        <div className="print-only report-head">{s.logo && <img src={s.logo} alt="" />}<div><h1>{s.name}</h1><p>Income and expense summary, {showDate(range.from)} to {showDate(range.to)}</p></div></div>
         <div className="stats">
           <Stat label="Donations" value={money(data.donations.total)} sub={count(data.donations.count, 'receipt')} />
           <Stat label="Expenses" value={money(data.expenses.total)} sub={count(data.expenses.count, 'voucher')} />
